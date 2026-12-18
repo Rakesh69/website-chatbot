@@ -203,11 +203,14 @@ Copy `.env.example` to `.env`. The settings that change behavior:
 | `OPENAI_API_KEY` | empty | Required when either provider is `openai` |
 | `EMBEDDING_DIMENSIONS` | `384` | Must stay 384 unless you add a migration |
 | `DATABASE_URL` | local Postgres on port 5435 | `postgresql://postgres:postgres@localhost:5435/website_chatbot` |
-| `JWT_SECRET` | a dev placeholder | Set a real value before you expose the API |
+| `ENVIRONMENT` | `development` | Set `production` on a shared deploy. The API then refuses a placeholder or short `JWT_SECRET`. |
+| `JWT_SECRET` | a dev placeholder | At least 32 random characters in production (`openssl rand -hex 32`) |
 | `ALLOW_REGISTRATION` | `true` | Close sign-up when you are done creating accounts |
 | `CORS_ORIGINS` | `["*"]` | Leave `*` if the snippet is embedded on another domain. Auth is a bearer token, not a cookie. |
 | `CRAWL_ALLOW_PRIVATE` | `false` | Allow crawling localhost |
 | `MIN_SIMILARITY` | `0.18` | Drop weaker passages |
+| `WIDGET_RATE_LIMIT` | `30` | Widget messages per visitor address, per site, each minute |
+| `AUTH_RATE_LIMIT` | `10` | Sign-in and sign-up attempts per address each minute |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8010` | Baked into the console at build time |
 
 ## API
@@ -263,9 +266,10 @@ Everything except `test_api.py` runs without Postgres. That covers URL normaliza
 
 ## Limits
 
-- HTML only. The crawler does not log in, and it does not read PDFs. A response over 1.5 MB, or one that takes longer than 12 seconds, is dropped. Pages with under 40 characters of text are not stored.
+- HTML only. The crawler does not log in, and it does not read PDFs. Only the first 1.5 MB of a page is read, and it is streamed so a huge page is never held in memory. A request that takes longer than 12 seconds is dropped. Pages with under 40 characters of text are not stored.
 - It checks the address before each request, including redirects. That blocks the obvious private targets. It is not a full DNS-rebinding defense.
 - `robots.txt` is not consulted. `noindex` meta tags are.
 - The demo embedder has no synonyms. The sample pages keep each fact in one sentence so the obvious questions still hit.
 - `EMBEDDING_DIMENSIONS` is fixed at 384 by the migration. Changing it needs a new migration and a re-index.
 - The widget allows any origin because it is meant to be embedded.
+- Rate limits live in process memory and key on the connecting address. Behind a proxy that is the proxy's address, and `X-Forwarded-For` is not trusted. Several API instances each keep their own counts.
