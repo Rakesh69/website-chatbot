@@ -92,11 +92,26 @@ def walk(start_url: str, fetch: Fetcher, *, max_pages: int, max_depth: int) -> l
     return indexed
 
 
-def live_fetcher(settings: Settings) -> tuple[Fetcher, Callable[[], None]]:
+def read_capped(response: httpx.Response, limit: int) -> bytes:
+    """Read at most `limit` bytes so one oversized page cannot fill memory."""
+    chunks: list[bytes] = []
+    size = 0
+    for chunk in response.iter_bytes():
+        chunks.append(chunk)
+        size += len(chunk)
+        if size >= limit:
+            break
+    return b"".join(chunks)[:limit]
+
+
+def live_fetcher(
+    settings: Settings, transport: httpx.BaseTransport | None = None
+) -> tuple[Fetcher, Callable[[], None]]:
     client = httpx.Client(
         timeout=settings.crawl_timeout_seconds,
         headers={"User-Agent": settings.crawl_user_agent},
         follow_redirects=False,
+        transport=transport,
     )
 
     def fetch(url: str) -> Fetched | None:
@@ -107,24 +122,27 @@ def live_fetcher(settings: Settings) -> tuple[Fetcher, Callable[[], None]]:
             except ValidationFailed:
                 return None
             try:
-                response = client.get(current)
+                with client.stream("GET", current) as response:
+                    if response.status_code in (301, 302, 303, 307, 308):
+                        location = response.headers.get("location")
+                        if not location:
+                            return None
+                        current = urljoin(current, location)
+                        continue
+                    if response.status_code >= 400:
+                        return None
+                    content_type = response.headers.get("content-type", "")
+                    if "html" not in content_type.lower():
+                        return None
+                    raw = read_capped(response, settings.crawl_max_bytes)
+                    encoding = response.encoding or "utf-8"
+                    return Fetched(
+                        status=response.status_code,
+                        body=raw.decode(encoding, errors="replace"),
+                        final_url=str(response.url),
+                    )
             except httpx.HTTPError:
                 return None
-            if response.status_code in (301, 302, 303, 307, 308):
-                location = response.headers.get("location")
-                if not location:
-                    return None
-                current = urljoin(current, location)
-                continue
-            if response.status_code >= 400:
-                return None
-            content_type = response.headers.get("content-type", "")
-            if "html" not in content_type.lower():
-                return None
-            raw = response.content[: settings.crawl_max_bytes]
-            encoding = response.encoding or "utf-8"
-            body = raw.decode(encoding, errors="replace")
-            return Fetched(status=response.status_code, body=body, final_url=str(response.url))
         return None
 
     return fetch, client.close
