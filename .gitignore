@@ -1,11 +1,40 @@
+# env / secrets
 .env
-.env.local
-__pycache__/
-*.pyc
+.env.*
+!.env.example
+
+# python
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# node / next
 node_modules/
 .next/
-.DS_Store
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# local data / vector stores
 chroma_db/
+data/
+*.db
+*.sqlite3
+
+# logs / os
 *.log
+.DS_Store
+Thumbs.db
+
+# ide
+.idea/
+.vscode/
+*.swp
