@@ -2,6 +2,14 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+credentials.json
+secrets/
 
 # python
 .venv/
@@ -13,7 +21,9 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 .coverage
+coverage/
 htmlcov/
+.tox/
 
 # node / next
 node_modules/
@@ -22,15 +32,22 @@ out/
 dist/
 build/
 *.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# local data / vector stores
+# local data / vector stores / dumps
 chroma_db/
 data/
 *.db
 *.sqlite3
+*.dump
+*.sql.gz
 
-# logs / os
+# logs / temp / os
 *.log
+tmp/
+temp/
 .DS_Store
 Thumbs.db
 
@@ -38,3 +55,4 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+*~
