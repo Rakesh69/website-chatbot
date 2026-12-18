@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     crawl_max_bytes: int = Field(default=1_500_000, gt=1000)
     crawl_allow_private: bool = False
     widget_rate_limit: int = Field(default=30, ge=1, le=300)
+    # Sign-in and sign-up attempts allowed per address each minute.
+    auth_rate_limit: int = Field(default=10, ge=1, le=300)
 
     @field_validator("database_url")
     @classmethod
