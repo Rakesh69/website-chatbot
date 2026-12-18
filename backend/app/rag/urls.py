@@ -6,7 +6,15 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from app.core.errors import ValidationFailed
 
-_DROP_QUERY = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"}
+_DROP_QUERY = {
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "gclid",
+    "fbclid",
+}
 _SKIP_EXT = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
     ".pdf", ".zip", ".css", ".js", ".mp4", ".mp3", ".woff", ".woff2",

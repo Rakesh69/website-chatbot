@@ -57,7 +57,11 @@ def _store(
         db.flush()
     sources = source_payload(draft.sources)
     db.add(Message(conversation_id=conversation.id, role="visitor", body=question, sources=None))
-    db.add(Message(conversation_id=conversation.id, role="assistant", body=draft.text, sources=sources))
+    db.add(
+        Message(
+            conversation_id=conversation.id, role="assistant", body=draft.text, sources=sources
+        )
+    )
     db.commit()
     db.refresh(conversation)
     return conversation

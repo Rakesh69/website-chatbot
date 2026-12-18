@@ -24,7 +24,8 @@ def new_public_key() -> str:
 
 
 def list_sites(db: Session, user: User) -> list[Site]:
-    return list(db.scalars(select(Site).where(Site.owner_id == user.id).order_by(Site.created_at.desc())))
+    query = select(Site).where(Site.owner_id == user.id).order_by(Site.created_at.desc())
+    return list(db.scalars(query))
 
 
 def get_owned_site(db: Session, user: User, site_id: int) -> Site:

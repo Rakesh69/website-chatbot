@@ -17,7 +17,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def _token(user: User) -> TokenOut:
-    return TokenOut(token=create_access_token(user.id, get_settings()), user=UserOut.model_validate(user))
+    return TokenOut(
+        token=create_access_token(user.id, get_settings()),
+        user=UserOut.model_validate(user),
+    )
 
 
 @router.post("/register", response_model=TokenOut, status_code=201)
