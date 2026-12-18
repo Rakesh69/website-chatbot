@@ -6,6 +6,7 @@
 
   var origin = new URL(script.src).origin;
   var frame = document.createElement("iframe");
+  frame.id = "website-chatbot-frame";
   frame.title = "Site chat";
   frame.src = origin + "/embed/" + encodeURIComponent(key);
   frame.setAttribute("allowtransparency", "true");
@@ -29,5 +30,11 @@
     frame.style.height = data.open ? "560px" : "76px";
   });
 
-  document.body.appendChild(frame);
+  function mount() {
+    if (!document.getElementById("website-chatbot-frame")) document.body.appendChild(frame);
+  }
+
+  // The snippet may sit in <head>, where <body> does not exist yet.
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
 })();
