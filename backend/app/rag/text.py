@@ -7,10 +7,12 @@ _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _MARKUP = re.compile(r"[#*`>]+")
 
 STOPWORDS = frozenset(
-    """
-    a an the of to and or for in on is are was were be with from your our this that
-    it as at by do does how what when where who why much many can i we you my
-    """.split()
+    [
+        "a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "is", "are", "was",
+        "were", "be", "with", "from", "your", "our", "this", "that", "it", "as", "at", "by",
+        "do", "does", "how", "what", "when", "where", "who", "why", "much", "many", "can",
+        "i", "we", "you", "my",
+    ]
 )
 
 
