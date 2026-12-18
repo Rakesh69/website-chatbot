@@ -175,7 +175,7 @@ docker compose up -d db
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 alembic upgrade head
 uvicorn app.main:app --reload --port 8010
 ```
@@ -253,10 +253,11 @@ Send `conversation_id` on the next message to keep the thread.
 ```bash
 cd website-chatbot/backend
 source .venv/bin/activate
-pytest tests/test_urls.py tests/test_crawl.py tests/test_answers.py
+pytest --ignore=tests/test_api.py
+ruff check .
 ```
 
-Those three do not need Postgres. They cover URL normalization, the private-address check, same-host crawling, `noindex`, and the sample-page answers.
+Everything except `test_api.py` runs without Postgres. That covers URL normalization, the private-address check, crawling and the byte cap, HTML parsing, chunking, sample-page answers, settings validation, password and token handling, rate limiting and the security headers.
 
 `tests/test_api.py` talks to a real database. It skips if nothing is listening on port 5435. Start the database first (`docker compose up -d db`), then run `pytest`. It registers an account, indexes the sample site, asks what the MS-200 costs, and checks that another account cannot read the site.
 
